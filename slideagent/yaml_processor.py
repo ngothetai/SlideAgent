@@ -3,13 +3,13 @@ import yaml
 import copy
 from pathlib import Path
 from typing import Dict, Any, Callable
-from conclusion_generator import ConclusionGenerator
-from database_manager import DatabaseManager
-from file_utils import ReportTask, load_yaml_file
-from pptx_parser2 import PptxParser
-from sql_generator import SqlGenerator
-from tools_selector import ToolSelector
-from tool_functions import *
+from .conclusion_generator import ConclusionGenerator
+from .database_manager import DatabaseManager
+from .file_utils import ReportTask, load_yaml_file
+from .pptx_parser2 import PptxParser
+from .sql_generator import SqlGenerator
+from .tools_selector import ToolSelector
+from .tool_functions import *
 
 
 

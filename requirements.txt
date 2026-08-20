@@ -9,7 +9,9 @@ pdf2image==1.17.0
 pptxtopdf==0.0.2
 python-dotenv==1.1.1
 python_pptx==1.0.2
-pywin32==311
+# Windows-only (VLM slide->image rendering path). Uncomment on Windows.
+# pptxtopdf==0.0.2
+# pywin32==311
 PyYAML==6.0.3
 SQLAlchemy==2.0.43
 tqdm==4.67.1

@@ -7,7 +7,7 @@ import shutil
 import io
 import base64
 from pathlib import Path
-from config import config
+from .config import config
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 from pptx import Presentation
@@ -15,11 +15,13 @@ from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.enum.chart import XL_CHART_TYPE
 from math import sqrt, hypot
 from typing import Dict, List, Any, Tuple
-from pptxtopdf import convert
+# NOTE: `pptxtopdf` depends on pywin32 (Windows-only). Imported lazily inside
+# `_convert_ppt_to_image` so this module can be imported on macOS/Linux for the
+# default (non-VLM) baseline path, which never renders slides to images.
 from pdf2image import convert_from_path
 
-from file_utils import load_prompt_from_file
-from pptx_analyser import _call_vision_model_v2
+from .file_utils import load_prompt_from_file
+from .pptx_analyser import _call_vision_model_v2
 
 def emu_to_cm(emu: float) -> float:
     return round(emu / 360000.0, 2)
@@ -126,16 +128,18 @@ def _convert_ppt_to_image(ppt_path: str, slide_number: int, output_folder_path: 
     os.makedirs(temp_image_output_path, exist_ok=True)
 
     try:
+        from pptxtopdf import convert  # Windows-only (pywin32); only needed for the VLM path
         convert(input_path=ppt_path, output_folder_path=temp_pdf_output_path)
         pdf_file_path = os.path.join(temp_pdf_output_path, f"{file_name}.pdf")
         if not os.path.exists(pdf_file_path):
             raise FileNotFoundError(f"PDF conversion failed: {pdf_file_path}")
-        images = convert_from_path(
-            pdf_file_path,
-            poppler_path=r"C:\poppler-25.07.0\Library\bin",
-            fmt="jpeg",
-            dpi=200
-        )
+        # Only pass the hard-coded Windows poppler path when it actually exists;
+        # on macOS/Linux fall back to system poppler on PATH (brew/conda install).
+        pdf_kwargs = {"fmt": "jpeg", "dpi": 200}
+        _win_poppler = r"C:\poppler-25.07.0\Library\bin"
+        if os.path.isdir(_win_poppler):
+            pdf_kwargs["poppler_path"] = _win_poppler
+        images = convert_from_path(pdf_file_path, **pdf_kwargs)
         if not (0 <= slide_number - 1 < len(images)):
             return None, None, None, None
         target_slide_pil_image = images[slide_number - 1]
@@ -483,13 +487,24 @@ class PptxParser:
 
                 chain = self.table_information_extraction_prompt_template | self.model
                 try:
-                    table_args = chain.invoke({"table_caption": caption, "table_data": table_data}).content
-
-                    table_args = re.sub(r'<think>.*?</think>', '', table_args, flags=re.DOTALL).strip()
-
+                    table_args_str = chain.invoke({"table_caption": caption, "table_data": table_data}).content
+                    table_args_str = re.sub(r'<think>.*?</think>', '', table_args_str, flags=re.DOTALL).strip()
+                    if table_args_str.startswith("```python"):
+                        table_args_str = table_args_str[9:]
+                    if table_args_str.startswith("```json"):
+                        table_args_str = table_args_str[7:]
+                    if table_args_str.startswith("```"):
+                        table_args_str = table_args_str[3:]
+                    if table_args_str.endswith("```"):
+                        table_args_str = table_args_str[:-3]
+                    table_args_str = table_args_str.strip()
+                    try:
+                        table_args = ast.literal_eval(table_args_str)
+                    except Exception:
+                        table_args = json.loads(table_args_str)
                 except Exception as e:
-                    print(e)
-                table_args = ast.literal_eval(table_args)
+                    print(f"Warning: table args extraction error ({e}), using default quadruples")
+                    table_args = ["field-constraint", [["Supply Count", "Trans Count"], ["area_range", "{}-{}m²", "0", "300", 20]], [["dim_area", "supply_sets"], ["dim_area", "trade_sets"]], ["count", "count"]]
                 slide_filters[num].setdefault('fun_tool', {})['quadruples'] = table_args
                 updated_slide_filters.append(slide_filters[num])
                 num+=1

@@ -6,7 +6,7 @@ from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.enum.chart import XL_CHART_TYPE
 from math import sqrt
 from typing import Dict, List, Any, Tuple
-from text_utils import extract_details_from_title
+from .text_utils import extract_details_from_title
 
 def emu_to_cm(emu: float) -> float:
     return round(emu / 360000.0, 2)

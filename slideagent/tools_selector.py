@@ -3,9 +3,9 @@ from typing import Dict
 from langchain.chat_models import init_chat_model
 from langgraph.prebuilt import create_react_agent
 
-from file_utils import load_prompt_from_file
-from tool_functions import *
-from config import config
+from .file_utils import load_prompt_from_file
+from .tool_functions import *
+from .config import config
 
 class ToolSelector:
     def __init__(self):

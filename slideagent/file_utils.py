@@ -92,13 +92,12 @@ def load_prompt_from_file(file_name: str) -> str:
     Returns:
         str: Content of the prompt.
     """
-    possible_paths = [
-        f"prompts/{file_name}"
-    ]
-    for path in possible_paths:
-        if os.path.exists(path):
-            with open(path, 'r', encoding='utf-8') as file:
-                return file.read().strip()
+    # Resolve relative to this package (works regardless of the process CWD).
+    pkg_prompt = Path(__file__).parent / "prompts" / file_name
+    candidates = [pkg_prompt, Path("prompts") / file_name]
+    for path in candidates:
+        if path.exists():
+            return path.read_text(encoding='utf-8').strip()
 
     raise FileNotFoundError(f"Prompt file not found: {file_name}")
 

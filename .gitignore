@@ -8,3 +8,7 @@ output/
 results/
 eval/
 .env
+
+*.egg-info
+
+*__pycache__

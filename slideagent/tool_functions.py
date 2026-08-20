@@ -3,9 +3,9 @@ import re
 from typing import List
 import numpy as np
 import pandas as pd
-from tool_utils import *
+from .tool_utils import *
 
-def execute_analysis(options: str, input_path: str, output_path: str, price_range_size=1, area_range_size=20):
+def execute_analysis(options: str, input_path: str, output_path: str, price_range_size: int = 1, area_range_size: int = 20):
     """
     Executes data analysis operations based on specified options and saves results to output path.
 

@@ -6,8 +6,8 @@ from typing import Any, Dict
 import pandas as pd
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
-from config import config
-from file_utils import load_prompt_from_file
+from .config import config
+from .file_utils import load_prompt_from_file
 
 
 class ConclusionGenerator:

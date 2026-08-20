@@ -1,12 +1,12 @@
 
 import time
 from tqdm import tqdm
-from sql_generator import SqlGenerator
-from tools_selector import ToolSelector
-from yaml_processor import YamlProcessor
-from database_manager import DatabaseManager
-from conclusion_generator import ConclusionGenerator
-from file_utils import find_target_csv_files, read_report_tasks_from_csv
+from .sql_generator import SqlGenerator
+from .tools_selector import ToolSelector
+from .yaml_processor import YamlProcessor
+from .database_manager import DatabaseManager
+from .conclusion_generator import ConclusionGenerator
+from .file_utils import find_target_csv_files, read_report_tasks_from_csv
 
 def main():
     """

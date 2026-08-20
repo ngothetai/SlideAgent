@@ -2,8 +2,8 @@ from openai import OpenAI
 import json
 from typing import List, Dict, Any
 import re
-from config import config
-from file_utils import load_prompt_from_file
+from .config import config
+from .file_utils import load_prompt_from_file
 
 
 def _call_vision_model_v2(base64_image: str) -> List[Dict[str, Any]]:

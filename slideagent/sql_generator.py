@@ -2,11 +2,11 @@ import re
 import json
 import pandas as pd
 from math import hypot
-from config import config
+from .config import config
 from copy import deepcopy
 from typing import Any, Dict, List
 from langchain_openai import ChatOpenAI
-from file_utils import load_prompt_from_file
+from .file_utils import load_prompt_from_file
 from langchain_core.prompts import ChatPromptTemplate
 
 class SqlGenerator:
@@ -76,12 +76,18 @@ class SqlGenerator:
 
             sql_query = response.content.strip()
             sql_query = re.sub(r'<think>.*?</think>', '', sql_query, flags=re.DOTALL).strip()
+            if sql_query.startswith("```json"):
+                sql_query = sql_query[7:]
+            if sql_query.startswith("```"):
+                sql_query = sql_query[3:]
+            if sql_query.endswith("```"):
+                sql_query = sql_query[:-3]
+            sql_query = sql_query.strip()
 
             try:
                 sqls = json.loads(sql_query)
             except Exception as e:
                 raise
-
             sql_list.append(sqls)
 
         return sql_list
